@@ -1,11 +1,10 @@
 from uuid import UUID
 
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.domain.entities.house import House
 from src.infrastructure.models.house import HouseModel
-
 from src.infrastructure.repositories.abstract_repo import HouseRepository
 
 
