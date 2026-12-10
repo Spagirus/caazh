@@ -5,10 +5,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.domain.entities.house import House
 from src.infrastructure.models.house import HouseModel
-from src.infrastructure.repositories.abstract_repo import HouseRepository
+from src.infrastructure.repositories.repositories import HouseRepository
 
 
-class HouseRepo(HouseRepository):
+class HouseRepositoryImpl(HouseRepository):
 
     def __init__(self, session: AsyncSession):
         self._session = session

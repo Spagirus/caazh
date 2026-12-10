@@ -8,6 +8,7 @@ from src.infrastructure.db import Base
 from src.infrastructure.models.house import HouseModel
 from src.infrastructure.models.place import PlaceModel
 
+
 class FlatModel(Base):
     __tablename__ = "flats"
 
