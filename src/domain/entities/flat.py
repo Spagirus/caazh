@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from src.domain.enums import Grade
-from src.domain.exception import InvalidFlatNumberError, InvalidFloorError, UnacceptableFloorError
+from src.domain.exceptions import InvalidFlatNumberError, InvalidFloorError, UnacceptableFloorError
 
 
 MAX_FLOOR = 5
@@ -31,7 +31,7 @@ class Flat:
         min_number = self.floor * 100
         max_number = min_number + 99
 
-        if self.floor < min_number or self.floor > max_number:
+        if not (min_number <= self.number <= max_number):
             raise InvalidFlatNumberError("номер квартиры должен соответствовать этажу")
 
         available_grade_for_the_floor = GRADE_FOR_FLOOR[self.floor]
