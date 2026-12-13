@@ -24,7 +24,7 @@ class Flat:
     floor: int
     number: int
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.floor > MAX_FLOOR or self.floor < 1:
             raise InvalidFloorError(f"этаж должен быть 1-5, вы ввели - {self.floor}")
 

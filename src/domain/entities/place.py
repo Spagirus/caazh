@@ -16,7 +16,7 @@ class Place:
     user_uuid: UUID
     settled_at: datetime
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if not (1 <= self.num_place <= MAX_NUM_PLACE):
             raise InvalidPlaceNumberError(f"номер места должен быть от 1 до {MAX_NUM_PLACE}")
 

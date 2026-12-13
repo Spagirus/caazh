@@ -1,30 +1,16 @@
 """модель с бдешкой"""
 
-from collections.abc import AsyncIterator
+from typing import Any
 
 from sqlalchemy import Engine, MetaData, event
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
 
-DATABASE_URL = "sqlite+aiosqlite:///./caazh.db"
-
-engine = create_async_engine(DATABASE_URL, echo=True)
-
-
 @event.listens_for(Engine, "connect")
-def enable_sqlite_fk(dbapi_connection, connection_record):
+def enable_sqlite_fk(dbapi_connection: Any, connection_record: Any) -> None:
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()
-
-
-SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
-
-
-async def get_session() -> AsyncIterator[AsyncSession]:
-    async with SessionLocal() as session:
-        yield session
 
 NAMING_CONVENTION = {
     "ix": "ix_%(column_0_label)s",

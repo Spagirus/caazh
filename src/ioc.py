@@ -1,0 +1,68 @@
+
+from collections.abc import AsyncIterator
+
+import httpx
+import uuid6
+from dishka import Provider, Scope, provide
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+
+from src.application.interfaces.house import HouseRepository
+from src.application.interfaces.id_gen import Uuid7Generator
+from src.application.interfaces.user import UserGateway
+from src.application.service.house import HouseService
+from src.config import Settings
+from src.infrastructure.gateway.user import UserGatewayImpl
+from src.infrastructure.repositories.house import HouseRepositoryImpl
+
+
+class AppProvider(Provider):
+    @provide(scope=Scope.APP)
+    def get_settings(self) -> Settings:
+        return Settings()
+
+    @provide(scope=Scope.APP)
+    def get_id(self) -> Uuid7Generator:
+        return uuid6.uuid7
+
+    @provide(scope=Scope.APP)
+    async def get_engine(self, settings: Settings) -> AsyncIterator[AsyncEngine]:
+        engine = create_async_engine(settings.base_url, echo=True)
+        yield engine
+        await engine.dispose()
+
+    @provide(scope=Scope.APP)
+    async def get_session_maker(self, engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
+        return async_sessionmaker(engine, expire_on_commit=False)
+
+    @provide(scope=Scope.APP)
+    async def get_client(self, settings: Settings) -> AsyncIterator[httpx.AsyncClient]:
+        async with httpx.AsyncClient(
+            base_url=settings.base_url,
+            headers={
+                "X_API_KEY": str(settings.x_api_key),
+                "Content-Type": "application/json"
+            },
+            timeout= settings.timeout_seconds
+        ) as client:
+            yield client
+
+    user_gateway = provide(UserGatewayImpl, provides=UserGateway, scope=Scope.APP)
+
+
+    @provide(scope=Scope.REQUEST)
+    async def get_session(self, session_maker: async_sessionmaker[AsyncSession]) -> AsyncIterator[AsyncSession]:
+        async with session_maker() as session:
+            yield session
+
+    house_repo = provide(
+        HouseRepositoryImpl,
+        provides=HouseRepository,
+        scope=Scope.REQUEST,
+    )
+
+    house_service = provide(HouseService, scope=Scope.REQUEST)

@@ -3,9 +3,10 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.application.interfaces.house import HouseRepository
 from src.domain.entities.house import House
-from src.infrastructure.models.house import HouseModel
-from src.infrastructure.repositories.repositories import HouseRepository
+from src.infrastructure.models import HouseModel, PlaceModel, FlatModel
+
 
 
 class HouseRepositoryImpl(HouseRepository):
@@ -21,10 +22,13 @@ class HouseRepositoryImpl(HouseRepository):
     def _to_model(house: House) -> HouseModel:
         return HouseModel(id=house.id, name=house.name, address=house.address, created_at=house.created_at)
 
-    async def search_by_id(self, id: UUID) -> House:
-        stmt = select(HouseModel).where(HouseModel.id == id)
-        _obj = await self._session.scalar(stmt)
-        return self._to_domain(_obj) if _obj is not None else None
+    async def search_by_id(self, house_id: UUID) -> House | None:
+        stmt = select(HouseModel).where(HouseModel.id == house_id)
+        obj = await self._session.scalar(stmt)
+        if obj is None:
+            return None
+        house = self._to_domain(obj)
+        return house
 
     async def add_house(self, house: House) -> House:
         model = self._to_model(house)
@@ -33,26 +37,46 @@ class HouseRepositoryImpl(HouseRepository):
         await self._session.refresh(model)
         return house
 
-    async def get_houses(self, limit: int, offset: int, name: str, address: str):
+    async def get_houses(self, limit: int, offset: int, name: str, address: str) -> tuple[list[House], int]:
         stmt = select(HouseModel)
         if name is not None:
             stmt = stmt.where(HouseModel.name == name)
         if address is not None:
             stmt = stmt.where(HouseModel.address == address)
 
-        total = await self._session.scalar(select(func.count()).select_from(stmt.subquery()))
+        total = await self._session.scalar(select(func.count()).select_from(stmt.subquery())) or 0
 
         stmt = stmt.order_by(HouseModel.created_at.desc()).limit(limit).offset(offset)
-        return list((await self._session.scalars(stmt)).all()), total
+        model = (await self._session.scalars(stmt)).all()
+        return [self._to_domain(i) for i in model], total
 
     async def delete_house(self, id: UUID) -> None:
         house = await self.search_by_id(id)
+        if house is None:
+            return
         model = self._to_model(house)
         await self._session.delete(model)
         await self._session.commit()
 
-    async def update_house(self, house: House) -> House:
-        model = self._to_model(house)
+    async def update_house(self, house: House) -> House | None:
+        model = await self._session.get(HouseModel, house.id)
+        if model is None:
+            return None
+
+        model.name = house.name
+        model.address = house.address
         await self._session.commit()
-        await self._session.refresh(model)
-        return house
+        return self._to_domain(model)
+
+    async def check_user_for_house(self, house_id: UUID) -> UUID | None:
+        stmt = (
+            select(PlaceModel.id)
+            .join(FlatModel, PlaceModel.flat_id == FlatModel.id)
+            .where(
+                FlatModel.house_id == house_id,
+                PlaceModel.user_uuid.is_not(None),
+            )
+            .limit(1)
+        )
+        result = await self._session.scalar(stmt)
+        return result
