@@ -7,6 +7,7 @@ from src.ioc import AppProvider
 from src.presentation.exception_handler import exception_handlers
 from src.presentation.routers.house import router as house_router
 
+
 app = FastAPI()
 app.include_router(house_router)
 exception_handlers(app)

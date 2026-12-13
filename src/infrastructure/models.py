@@ -1,8 +1,9 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, UniqueConstraint, String
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.domain.enums import Grade
 from src.infrastructure.db import Base
 
@@ -14,7 +15,7 @@ class HouseModel(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     address: Mapped[str] = mapped_column(String(230), nullable=False, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    flats: Mapped[list['FlatModel']] = relationship(back_populates="house", cascade="all, delete-orphan", passive_deletes=True)
+    flats: Mapped[list["FlatModel"]] = relationship(back_populates="house", cascade="all, delete-orphan", passive_deletes=True)
 
 class FlatModel(Base):
     __tablename__ = "flats"
@@ -24,8 +25,8 @@ class FlatModel(Base):
     grade: Mapped[Grade] = mapped_column(nullable=False)
     floor: Mapped[int] = mapped_column(nullable=False)
     number: Mapped[int] = mapped_column(nullable=False)
-    houses: Mapped['HouseModel'] = relationship(back_populates="flats", cascade="all, delete-orphan", passive_deletes=True)
-    places: Mapped[list['PlaceModel']] = relationship(back_populates="flat", cascade="all, delete-orphan", passive_deletes=True)
+    house: Mapped["HouseModel"] = relationship(back_populates="flats")
+    places: Mapped[list["PlaceModel"]] = relationship(back_populates="flat", cascade="all, delete-orphan", passive_deletes=True)
 
     __table_args__ = (
         UniqueConstraint("house_id", "number", name="check_unique_number"),
@@ -43,7 +44,7 @@ class PlaceModel(Base):
     user_uuid: Mapped[UUID] = mapped_column(unique=True)
     place_num: Mapped[UUID] = mapped_column(nullable=False)
     settled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    flat: Mapped['FlatModel'] = relationship(back_populates="places", cascade="all, delete-orphan", passive_deletes=True)
+    flat: Mapped["FlatModel"] = relationship(back_populates="places")
 
     __table_args__ = (
         UniqueConstraint("flat_id", "place_num", name="unique_place_num"),

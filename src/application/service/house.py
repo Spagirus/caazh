@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from src.application.dto.house import CreateHouseDTO, HouseDTO
+from src.application.dto.house import CreateHouseDTO, HouseDTO, UpdateHouseDTO
 from src.application.exceptions import HouseNotEmptyError, NotFoundError
 from src.application.interfaces.house import House, HouseRepository
 from src.application.interfaces.id_gen import Uuid7Generator
@@ -24,7 +24,7 @@ class HouseService:
             raise NotFoundError("Дом с данным ID не найден")
         return HouseDTO(id=_obj.id, name=_obj.name, address=_obj.address, created_at=_obj.created_at)
 
-    async def update_house(self, house_id: UUID, dto: HouseDTO) -> HouseDTO:
+    async def update_house(self, house_id: UUID, dto: UpdateHouseDTO) -> HouseDTO:
         _obj = await self.house_repository.search_by_id(house_id)
         if not isinstance(_obj, House):
             raise NotFoundError("Дом с данным ID не найден")

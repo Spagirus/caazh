@@ -15,7 +15,7 @@ class UpdateHouse(BaseInput):
     address: str | None = Field(default=None, min_length=1, max_length=230)
 
 class HouseResponse(BaseOutput):
-    house_id: UUID
+    id: UUID
     name: str
     address: str
     created_at: datetime

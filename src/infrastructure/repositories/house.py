@@ -1,12 +1,13 @@
 from uuid import UUID
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.application.exceptions import UniqueError
 from src.application.interfaces.house import HouseRepository
 from src.domain.entities.house import House
-from src.infrastructure.models import HouseModel, PlaceModel, FlatModel
-
+from src.infrastructure.models import FlatModel, HouseModel, PlaceModel
 
 
 class HouseRepositoryImpl(HouseRepository):
@@ -32,8 +33,12 @@ class HouseRepositoryImpl(HouseRepository):
 
     async def add_house(self, house: House) -> House:
         model = self._to_model(house)
-        self._session.add(model)
-        await self._session.commit()
+        try:
+            self._session.add(model)
+            await self._session.commit()
+        except IntegrityError:
+            await self._session.rollback()
+            raise UniqueError("Дом с таким адресом уже существует")
         await self._session.refresh(model)
         return house
 
@@ -51,11 +56,10 @@ class HouseRepositoryImpl(HouseRepository):
         return [self._to_domain(i) for i in model], total
 
     async def delete_house(self, id: UUID) -> None:
-        house = await self.search_by_id(id)
+        house = await self._session.get(HouseModel, id)
         if house is None:
             return
-        model = self._to_model(house)
-        await self._session.delete(model)
+        await self._session.delete(house)
         await self._session.commit()
 
     async def update_house(self, house: House) -> House | None:
@@ -65,7 +69,11 @@ class HouseRepositoryImpl(HouseRepository):
 
         model.name = house.name
         model.address = house.address
-        await self._session.commit()
+        try:
+            await self._session.commit()
+        except IntegrityError:
+            await self._session.rollback()
+            raise UniqueError("Дом с таким адресом уже существует")
         return self._to_domain(model)
 
     async def check_user_for_house(self, house_id: UUID) -> UUID | None:

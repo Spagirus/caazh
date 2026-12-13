@@ -37,6 +37,7 @@ python_functions = "test_*"
 line-length = 120
 indent-width = 4
 target-version = "py312"
+extend-exclude = ["**/migrations/*.py"]
 
 [tool.ruff.lint]
 select = ["BLE", "E", "F", "I", "ISC", "PLE", "Q", "RUF006", "RUF100", "T20", "UP", "W"]
