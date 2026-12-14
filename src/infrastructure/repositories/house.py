@@ -42,7 +42,7 @@ class HouseRepositoryImpl(HouseRepository):
         await self._session.refresh(model)
         return house
 
-    async def get_houses(self, limit: int, offset: int, name: str, address: str) -> tuple[list[House], int]:
+    async def get_houses(self, limit: int, offset: int, name: str | None, address: str | None) -> tuple[list[House], int]:
         stmt = select(HouseModel)
         if name is not None:
             stmt = stmt.where(HouseModel.name == name)
@@ -55,8 +55,8 @@ class HouseRepositoryImpl(HouseRepository):
         model = (await self._session.scalars(stmt)).all()
         return [self._to_domain(i) for i in model], total
 
-    async def delete_house(self, id: UUID) -> None:
-        house = await self._session.get(HouseModel, id)
+    async def delete_house(self, house_id: UUID) -> None:
+        house = await self._session.get(HouseModel, house_id)
         if house is None:
             return
         await self._session.delete(house)

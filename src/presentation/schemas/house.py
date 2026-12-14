@@ -10,9 +10,11 @@ class CreateHouse(BaseInput):
     name: str = Field(min_length=1, max_length=255)
     address: str = Field(min_length=1, max_length=230)
 
+
 class UpdateHouse(BaseInput):
     name: str | None = Field(default=None, min_length=1, max_length=255)
     address: str | None = Field(default=None, min_length=1, max_length=230)
+
 
 class HouseResponse(BaseOutput):
     id: UUID
@@ -20,8 +22,10 @@ class HouseResponse(BaseOutput):
     address: str
     created_at: datetime
 
+
 class HousesResponse(BaseOutput):
     items: list[HouseResponse]
     total: int
     limit: int
     offset: int
+

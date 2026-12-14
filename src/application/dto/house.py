@@ -8,10 +8,12 @@ class CreateHouseDTO:
     name: str
     address: str
 
+
 @dataclass(frozen=True)
 class UpdateHouseDTO:
     name: str | None = None
     address: str | None = None
+
 
 @dataclass(frozen=True)
 class HouseDTO:
@@ -19,3 +21,11 @@ class HouseDTO:
     name: str
     address: str
     created_at: datetime
+
+
+@dataclass(frozen=True)
+class ListHouseDTO:
+    items: list[HouseDTO]
+    total: int
+    limit: int
+    offset: int

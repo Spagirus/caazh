@@ -47,12 +47,11 @@ class AppProvider(Provider):
                 "X_API_KEY": str(settings.x_api_key),
                 "Content-Type": "application/json"
             },
-            timeout= settings.timeout_seconds
+            timeout=settings.timeout_seconds
         ) as client:
             yield client
 
     user_gateway = provide(UserGatewayImpl, provides=UserGateway, scope=Scope.APP)
-
 
     @provide(scope=Scope.REQUEST)
     async def get_session(self, session_maker: async_sessionmaker[AsyncSession]) -> AsyncIterator[AsyncSession]:

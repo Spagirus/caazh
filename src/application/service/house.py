@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from src.application.dto.house import CreateHouseDTO, HouseDTO, UpdateHouseDTO
+from src.application.dto.house import CreateHouseDTO, HouseDTO, ListHouseDTO, UpdateHouseDTO
 from src.application.exceptions import HouseNotEmptyError, NotFoundError
 from src.application.interfaces.house import House, HouseRepository
 from src.application.interfaces.id_gen import Uuid7Generator
@@ -14,7 +14,7 @@ class HouseService:
 
     async def create_house(self, dto: CreateHouseDTO) -> HouseDTO:
         uuid = self.uuid_generator()
-        _obj = House(uuid, name= dto.name, address=dto.address)
+        _obj = House(uuid, name=dto.name, address=dto.address)
         await self.house_repository.add_house(_obj)
         return HouseDTO(id=_obj.id, name=dto.name, address=dto.address, created_at=_obj.created_at)
 
@@ -42,4 +42,14 @@ class HouseService:
         if await self.house_repository.check_user_for_house(house_id) is not None:
             raise HouseNotEmptyError("Нельзя удалить дом с уже заселёнными сотрудниками")
         await self.house_repository.delete_house(house_id)
+
+    async def get_list_houses(self, limit: int, offset: int, name: str | None, address: str | None) -> ListHouseDTO:
+        houses_models = await self.house_repository.get_houses(limit=limit, offset=offset, name=name, address=address)
+        items = [HouseDTO(
+            id=model.id,
+            name=model.name,
+            address=model.address,
+            created_at=model.created_at
+        ) for model in houses_models[0]]
+        return ListHouseDTO(items=items, total=houses_models[1], limit=limit, offset=offset)
 

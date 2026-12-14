@@ -33,7 +33,6 @@ class UserGatewayImpl(UserGateway):
             grade=model.grade
         )
 
-
     async def get_user(self, user_id: UUID) -> User | None:
         try:
             response = await self._client.get(f"/users/{user_id}")
@@ -45,7 +44,7 @@ class UserGatewayImpl(UserGateway):
         return self._to_domain(UserDTO(**response.json()))
 
     async def get_list_users(self, search: str | None = None) -> list[User]:
-        params = { "search": search.strip()} if search else None
+        params = {"search": search.strip()} if search else None
         try:
             response = await self._client.get("/users", params=params)
         except httpx.HTTPError:

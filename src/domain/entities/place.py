@@ -13,8 +13,8 @@ class Place:
     id: UUID
     flat_id: UUID
     num_place: int
-    user_uuid: UUID
-    settled_at: datetime
+    user_uuid: UUID | None = None
+    settled_at: datetime | None = None
 
     def __post_init__(self) -> None:
         if not (1 <= self.num_place <= MAX_NUM_PLACE):

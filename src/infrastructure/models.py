@@ -17,6 +17,7 @@ class HouseModel(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     flats: Mapped[list["FlatModel"]] = relationship(back_populates="house", cascade="all, delete-orphan", passive_deletes=True)
 
+
 class FlatModel(Base):
     __tablename__ = "flats"
 
@@ -33,17 +34,18 @@ class FlatModel(Base):
         CheckConstraint("floor BETWEEN 1 AND 5", name="floor_check"),
         CheckConstraint("(grade = 'ms' AND floor IN (1,2)) OR (grade = 'c' AND floor IN (2,3)) OR"
                         "(grade = 'vs' AND floor = 4) OR (grade = 'gs' AND floor = 5)", name="check_grade_for_floor"),
-        CheckConstraint("number BETWEEN floor * 100 AND floor * 100 + 99", name="check_number")
+        CheckConstraint("number BETWEEN floor * 100 + 1 AND floor * 100 + 99", name="check_number")
     )
+
 
 class PlaceModel(Base):
     __tablename__ = "places"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, nullable=False)
-    flat_id: Mapped[int] = mapped_column(ForeignKey("flats.id"), nullable=False)
-    user_uuid: Mapped[UUID] = mapped_column(unique=True)
-    place_num: Mapped[UUID] = mapped_column(nullable=False)
-    settled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    flat_id: Mapped[UUID] = mapped_column(ForeignKey("flats.id"), nullable=False, onupdate="CASCADE")
+    user_uuid: Mapped[UUID] = mapped_column(unique=True, nullable=True)
+    place_num: Mapped[int] = mapped_column(nullable=False)
+    settled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     flat: Mapped["FlatModel"] = relationship(back_populates="places")
 
     __table_args__ = (

@@ -12,3 +12,11 @@ class Grade(StrEnum):
     VS = "vs"
     C = "c"
     MS = "ms"
+
+
+NUMBER_OF_PLACES_BY_GRADE = {
+    Grade.MS: 8,
+    Grade.C: 4,
+    Grade.VS: 2,
+    Grade.GS: 1
+}
