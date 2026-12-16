@@ -1,9 +1,9 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
 
+from src.application.dto.flat import FlatDTO
 from src.domain.entities.flat import Flat
 from src.domain.enums import Grade
-from src.application.dto.flat import FlatDTO
 
 
 class FlatRepository(ABC):

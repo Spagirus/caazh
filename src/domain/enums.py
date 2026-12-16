@@ -20,3 +20,11 @@ NUMBER_OF_PLACES_BY_GRADE = {
     Grade.VS: 2,
     Grade.GS: 1
 }
+
+GRADE_FOR_FLOOR = {
+    1: (Grade.MS,),
+    2: (Grade.MS, Grade.C),
+    3: (Grade.C,),
+    4: (Grade.VS,),
+    5: (Grade.GS,)
+}

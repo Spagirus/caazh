@@ -2,8 +2,8 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from src.domain.entities.place import Place
-from src.domain.enums import Grade
-from src.domain.exceptions import InvalidFlatNumberError, InvalidFloorError, UnacceptableFloorError
+from src.domain.enums import GRADE_FOR_FLOOR, NUMBER_OF_PLACES_BY_GRADE, Grade
+from src.domain.exceptions import InvalidFlatNumberError, InvalidFloorError, InvalidPlaceError, UnacceptableFloorError
 
 
 MAX_FLOOR = 5
@@ -31,3 +31,6 @@ class Flat:
         available_grade_for_the_floor = GRADE_FOR_FLOOR[self.floor]
         if self.grade not in available_grade_for_the_floor:
             raise UnacceptableFloorError(f"грейд {self.grade} не может быть на {self.floor} этаже")
+
+        if len(self.places) > NUMBER_OF_PLACES_BY_GRADE[self.grade]:
+            raise InvalidPlaceError("превышено количество мест в квартире")

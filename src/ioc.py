@@ -14,9 +14,11 @@ from sqlalchemy.ext.asyncio import (
 from src.application.interfaces.house import HouseRepository
 from src.application.interfaces.id_gen import Uuid7Generator
 from src.application.interfaces.user import UserGateway
+from src.application.service.flat import FlatService
 from src.application.service.house import HouseService
 from src.config import Settings
 from src.infrastructure.gateway.user import UserGatewayImpl
+from src.infrastructure.repositories.flat import FlatRepository, FlatRepositoryImpl
 from src.infrastructure.repositories.house import HouseRepositoryImpl
 
 
@@ -65,3 +67,7 @@ class AppProvider(Provider):
     )
 
     house_service = provide(HouseService, scope=Scope.REQUEST)
+
+    flat_repo = provide(FlatRepositoryImpl, provides=FlatRepository, scope=Scope.REQUEST)
+
+    flat_service = provide(FlatService, scope=Scope.REQUEST)

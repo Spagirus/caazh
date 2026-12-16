@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from src.domain.exceptions import InvalidPlaceNumberError
+from src.domain.exceptions import InvalidPlaceError
 
 
 MAX_NUM_PLACE = 8
@@ -18,5 +18,5 @@ class Place:
 
     def __post_init__(self) -> None:
         if not (1 <= self.num_place <= MAX_NUM_PLACE):
-            raise InvalidPlaceNumberError(f"номер места должен быть от 1 до {MAX_NUM_PLACE}")
+            raise InvalidPlaceError(f"номер места должен быть от 1 до {MAX_NUM_PLACE}")
 
