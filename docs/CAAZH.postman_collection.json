@@ -1,0 +1,487 @@
+{
+  "info": {
+    "_postman_id": "2b26c4ce-bc2a-4a7a-9671-7c944cdee1a8",
+    "name": "CAAZH",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60320953",
+    "_collection_link": "https://go.postman.co/collection/60320953-2b26c4ce-bc2a-4a7a-9671-7c944cdee1a8?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Список пользователей",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Список сотрудников по грейду",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users?grade=ms&is_student=false",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "grade",
+                  "value": "ms"
+                },
+                {
+                  "key": "is_student",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Пользователь по id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_uuid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_uuid}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Houses",
+      "item": [
+        {
+          "name": "Создать дом",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Дом 1\",\n  \"address\": \"ул. Центральная, 1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/house",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "house"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Список домов",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/house?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "house"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Получить дом",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/house/{{house_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "house",
+                "{{house_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Обновить дом",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Дом 1 (новый)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/house/{{house_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "house",
+                "{{house_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Удалить дом",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/house/{{house_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "house",
+                "{{house_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Flats",
+      "item": [
+        {
+          "name": "Сгенерировать квартиры",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"config\": [\n    {\n      \"floor\": 1,\n      \"grade\": \"ms\",\n      \"count\": 2\n    },\n    {\n      \"floor\": 2,\n      \"grade\": \"c\",\n      \"count\": 2\n    },\n    {\n      \"floor\": 4,\n      \"grade\": \"vs\",\n      \"count\": 1\n    },\n    {\n      \"floor\": 5,\n      \"grade\": \"gs\",\n      \"count\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/house/{{house_id}}/flats/generate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "house",
+                "{{house_id}}",
+                "flats",
+                "generate"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Свободные квартиры (все)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/flats/available?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "flats",
+                "available"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Свободные квартиры (фильтр дом + грейд)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/flats/available?house_id={{house_id}}&grade=ms",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "flats",
+                "available"
+              ],
+              "query": [
+                {
+                  "key": "house_id",
+                  "value": "{{house_id}}"
+                },
+                {
+                  "key": "grade",
+                  "value": "ms"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Settlement",
+      "item": [
+        {
+          "name": "Ручное заселение",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_uuid\": \"{{user_uuid}}\",\n  \"place_id\": \"{{place_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/settlement/manual",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "settlement",
+                "manual"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Автозаселение (с домом)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_uuid\": \"{{user_uuid}}\",\n  \"house_id\": \"{{house_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/settlement/auto",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "settlement",
+                "auto"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Автозаселение (по всем домам)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_uuid\": \"{{user_uuid}}\",\n  \"house_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/settlement/auto",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "settlement",
+                "auto"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Список занятых мест",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/settlement?limit=20&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "settlement"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Занятые места по дому",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/settlement?house_id={{house_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "settlement"
+              ],
+              "query": [
+                {
+                  "key": "house_id",
+                  "value": "{{house_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "house_id",
+      "value": "01a281c6-050b-74e9-ae3e-caedeefdccaa"
+    },
+    {
+      "key": "place_id",
+      "value": "01a28041-a7a5-79f8-bfcf-532ba03955e0"
+    },
+    {
+      "key": "user_uuid",
+      "value": "53bf676c-e6ed-5b1b-9cdf-b6f7845b50a6"
+    },
+    {
+      "key": "platform_api_key",
+      "value": ""
+    }
+  ]
+}

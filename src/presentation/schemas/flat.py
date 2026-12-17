@@ -23,7 +23,7 @@ class GenerateFlatsResponse(BaseOutput):
 
 class PlaceResponse(BaseOutput):
     id: UUID
-    num_place: int
+    place_num: int
 
 
 class FlatResponse(BaseOutput):

@@ -1,9 +1,9 @@
 from uuid import UUID
 
+from src.domain.exceptions import InvalidFloorError
 from src.application.dto.flat import ConfigItemDTO, FlatResultDTO, ListFlatsDTO
 from src.application.exceptions import InvalidGenerateError, NotFoundError
 from src.application.interfaces.flat import FlatRepository
-from src.application.interfaces.house import HouseRepository
 from src.application.interfaces.id_gen import Uuid7Generator
 from src.domain.entities.flat import Flat
 from src.domain.entities.place import Place
@@ -11,15 +11,16 @@ from src.domain.enums import NUMBER_OF_PLACES_BY_GRADE, Grade
 
 
 class FlatService:
-    def __init__(self, flat_repository: FlatRepository, house_repository: HouseRepository, id_generator: Uuid7Generator):
+    def __init__(self, flat_repository: FlatRepository,id_generator: Uuid7Generator):
         self.flat_repository = flat_repository
-        self.house_repository = house_repository
         self.id_generator = id_generator
 
     async def generate_flats(self, house_id: UUID, config: list[ConfigItemDTO]) -> FlatResultDTO:
-        if await self.flat_repository.check_flats_in_house(house_id=house_id) is None:
+        house_status = await self.flat_repository.check_flats_in_house(house_id=house_id)
+        if house_status is None:
             raise NotFoundError("дом с данным id не найден")
-        if await self.flat_repository.check_flats_in_house(house_id=house_id) is True:
+
+        if house_status is False:
             raise InvalidGenerateError("в доме уже сгенерированы квартиры")
 
         numbers_flat = {
@@ -30,12 +31,21 @@ class FlatService:
             5: 500
         }
         flats: list[Flat] = []
+        seen: set[tuple[int, Grade]] = set()
         for item in config:
+            if item.floor not in numbers_flat:
+                raise InvalidFloorError("этаж должен быть 1-5")
+            if(item.floor, item.grade) in seen:
+                raise InvalidGenerateError(
+                "запись повторяется"
+            )
+            seen.add((item.floor, item.grade))
             place_count = NUMBER_OF_PLACES_BY_GRADE[item.grade]
 
             for _ in range(item.count):
+                numbers_flat[item.floor] += 1
                 number = numbers_flat[item.floor]
-                number += 1
+
                 flat_id = self.id_generator()
 
                 places = [
@@ -44,7 +54,7 @@ class FlatService:
                 ]
 
                 flat = Flat(
-                    id=self.id_generator(),
+                    id=flat_id,
                     house_id=house_id,
                     grade=item.grade,
                     floor=item.floor,
