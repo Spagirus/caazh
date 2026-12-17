@@ -1,8 +1,7 @@
-from typing import Annotated
 from uuid import UUID
 
 from dishka.integrations.fastapi import DishkaRoute, FromDishka
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, status
 
 from src.application.dto.house import CreateHouseDTO, UpdateHouseDTO
 from src.application.service.house import HouseService
@@ -38,7 +37,7 @@ async def delete_house(house_id: UUID, service: FromDishka[HouseService]) -> Non
 
 
 @router.get("", status_code=status.HTTP_200_OK)
-async def get_list_houses(service: FromDishka[HouseService], name: str | None = None, address: str | None = None, limit :Annotated[int, Query(ge=1, le=100)] = 20, offset: Annotated[int, Query(ge=0)] = 0) -> HousesResponse:
+async def get_list_houses(service: FromDishka[HouseService], name: str | None = None, address: str | None = None, limit: int = 20, offset: int = 0) -> HousesResponse:
     dto = await service.get_list_houses(limit=limit, offset=offset, name=name, address=address)
     items = [HouseResponse.model_validate(i) for i in dto.items]
     return HousesResponse(items=items, total=dto.total, limit=dto.limit, offset=dto.offset)

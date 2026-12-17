@@ -13,17 +13,13 @@ from sqlalchemy.ext.asyncio import (
 
 from src.application.interfaces.house import HouseRepository
 from src.application.interfaces.id_gen import Uuid7Generator
-from src.application.interfaces.settlement import SettlementRepository
 from src.application.interfaces.user import UserGateway
 from src.application.service.flat import FlatService
 from src.application.service.house import HouseService
-from src.application.service.settlement import SettlementService
-from src.application.service.user import UserService
 from src.config import Settings
 from src.infrastructure.gateway.user import UserGatewayImpl
 from src.infrastructure.repositories.flat import FlatRepository, FlatRepositoryImpl
 from src.infrastructure.repositories.house import HouseRepositoryImpl
-from src.infrastructure.repositories.settlement import SettlementRepositoryImpl
 
 
 class AppProvider(Provider):
@@ -48,13 +44,12 @@ class AppProvider(Provider):
     @provide(scope=Scope.APP)
     async def get_client(self, settings: Settings) -> AsyncIterator[httpx.AsyncClient]:
         async with httpx.AsyncClient(
-            base_url=str(settings.platform_url),
+            base_url=settings.base_url,
             headers={
-                "X-API-KEY": settings.x_api_key.get_secret_value(),
+                "X_API_KEY": str(settings.x_api_key),
                 "Content-Type": "application/json"
             },
-            timeout=settings.timeout_seconds,
-                trust_env=False
+            timeout=settings.timeout_seconds
         ) as client:
             yield client
 
@@ -76,9 +71,3 @@ class AppProvider(Provider):
     flat_repo = provide(FlatRepositoryImpl, provides=FlatRepository, scope=Scope.REQUEST)
 
     flat_service = provide(FlatService, scope=Scope.REQUEST)
-
-    settlement_repo = provide(SettlementRepositoryImpl, provides=SettlementRepository, scope=Scope.REQUEST,)
-
-    settlement_service = provide(SettlementService, scope=Scope.REQUEST)
-
-    user_service = provide(UserService, scope=Scope.REQUEST)

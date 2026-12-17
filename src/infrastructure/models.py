@@ -22,7 +22,7 @@ class FlatModel(Base):
     __tablename__ = "flats"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, nullable=False)
-    house_id: Mapped[UUID] = mapped_column(ForeignKey("houses.id", ondelete="CASCADE"), nullable=False)
+    house_id: Mapped[UUID] = mapped_column(ForeignKey("houses.id",ondelete="CASCADE"),nullable=False)
     grade: Mapped[Grade] = mapped_column(nullable=False)
     floor: Mapped[int] = mapped_column(nullable=False)
     number: Mapped[int] = mapped_column(nullable=False)
@@ -42,10 +42,10 @@ class PlaceModel(Base):
     __tablename__ = "places"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, nullable=False)
-    flat_id: Mapped[UUID] = mapped_column(ForeignKey("flats.id", ondelete="CASCADE"), nullable=False)
-    user_uuid: Mapped[UUID | None] = mapped_column(unique=True, nullable=True)
+    flat_id: Mapped[UUID] = mapped_column(ForeignKey("flats.id"), nullable=False, onupdate="CASCADE")
+    user_uuid: Mapped[UUID] = mapped_column(unique=True, nullable=True)
     place_num: Mapped[int] = mapped_column(nullable=False)
-    settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    settled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     flat: Mapped["FlatModel"] = relationship(back_populates="places")
 
     __table_args__ = (

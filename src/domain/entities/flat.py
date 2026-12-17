@@ -26,7 +26,7 @@ class Flat:
         max_number = min_number + 98
 
         if not (min_number <= self.number <= max_number):
-            raise InvalidFlatNumberError("превышено количество квартир на этаже")
+            raise InvalidFlatNumberError("номер квартиры должен соответствовать этажу")
 
         available_grade_for_the_floor = GRADE_FOR_FLOOR[self.floor]
         if self.grade not in available_grade_for_the_floor:

@@ -22,10 +22,5 @@ class User:
             raise UserStudentError("Заселение студентов недоступно")
         if self.grade is None:
             raise UserGradeError("У сотрудника нет грейда для заселения")
-        try:
-            grade = Grade(self.grade.strip().lower())
-        except ValueError:
-            raise UserGradeError("Неизвестный грейд сотрудника")
-
-        return grade
+        return Grade(self.grade)
 

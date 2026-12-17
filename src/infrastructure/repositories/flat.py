@@ -22,30 +22,22 @@ class FlatRepositoryImpl(FlatRepository):
         house = await self._session.get(HouseModel, house_id)
         if house is None:
             return None
-        stmt = select(FlatModel.id).where(FlatModel.house_id == house_id).limit(1)
+        stmt = select(FlatModel.id).join(FlatModel.house)
         result = await self._session.scalar(stmt)
         return result is None
 
     async def create_flats(self, flats: list[Flat]) -> None:
-        if not flats:
-            return None
         flat_models: list[FlatModel] = []
 
         for flat in flats:
             place_models = [
-                PlaceModel(id=place.id, flat_id=flat.id, place_num=place.num_place)
-                for place in flat.places
+                PlaceModel(
+                    id=place.id,
+                    flat_id=flat.id,
+                    num_place=place.num_place,
+                ) for place in flat.places
             ]
-            flat_models.append(
-                FlatModel(
-                    id=flat.id,
-                    house_id=flat.house_id,
-                    grade=flat.grade,
-                    floor=flat.floor,
-                    number=flat.number,
-                    places=place_models,
-                )
-            )
+            flat_models.append(FlatModel(id=flat.id, house_id=flat.house_id, grade=flat.grade, numbers=flat.number, places=place_models))
 
         try:
             self._session.add_all(flat_models)
@@ -63,7 +55,8 @@ class FlatRepositoryImpl(FlatRepository):
             stmt = stmt.where(FlatModel.grade == grade)
 
         total = await self._session.scalar(select(func.count()).select_from(stmt.subquery())) or 0
-        stmt = stmt.options(selectinload(FlatModel.house), selectinload(FlatModel.places)).order_by(FlatModel.house_id,FlatModel.floor, FlatModel.number).limit(limit).offset(offset)
+        stmt = (select(FlatModel).options(selectinload(FlatModel.house), selectinload(FlatModel.places))
+                .order_by(FlatModel.house_id,FlatModel.floor, FlatModel.number).limit(limit).offset(offset))
         models = (await self._session.scalars(stmt)).all()
 
         result: list[FlatDTO] = []
@@ -71,7 +64,7 @@ class FlatRepositoryImpl(FlatRepository):
             free_places: list[PlaceDTO] = []
             for place in model.places:
                 if place.user_uuid is None:
-                    free_places.append(PlaceDTO(id=place.id,place_num=place.place_num))
+                    free_places.append(PlaceDTO(id=place.id,number=place.num_place))
             result.append(
                 FlatDTO(
                     id=model.id,

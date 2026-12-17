@@ -10,7 +10,7 @@ class FlatRepository(ABC):
 
     @abstractmethod
     async def check_flats_in_house(self, house_id: UUID) -> bool | None:
-        """проверка на существoвание квартир в доме, False - ecть, True - нету, None - дом не найден"""
+        """проверка на существoвание квартир в доме, True - ecть, False - нету, None - дом не найден"""
 
     @abstractmethod
     async def create_flats(self, flats: list[Flat]) -> None:
