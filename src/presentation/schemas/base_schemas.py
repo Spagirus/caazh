@@ -2,7 +2,7 @@ from pydantic import BaseModel, ConfigDict
 
 
 class BaseInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
 class BaseOutput(BaseModel):

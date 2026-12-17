@@ -12,7 +12,7 @@ from src.infrastructure.models import FlatModel, HouseModel, PlaceModel
 
 class HouseRepositoryImpl(HouseRepository):
 
-    def __init__(self, session: AsyncSession):
+    def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
     @staticmethod
@@ -51,7 +51,7 @@ class HouseRepositoryImpl(HouseRepository):
 
         total = await self._session.scalar(select(func.count()).select_from(stmt.subquery())) or 0
 
-        stmt = stmt.order_by(HouseModel.created_at.desc()).limit(limit).offset(offset)
+        stmt = stmt.order_by(HouseModel.created_at.desc(), HouseModel.id.desc()).limit(limit).offset(offset)
         model = (await self._session.scalars(stmt)).all()
         return [self._to_domain(i) for i in model], total
 

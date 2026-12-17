@@ -14,7 +14,7 @@ class ConfigItemDTO:
 @dataclass(frozen=True)
 class PlaceDTO:
     id: UUID
-    number: int
+    place_num: int
 
 
 @dataclass(frozen=True)
